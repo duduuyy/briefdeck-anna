@@ -1,0 +1,28 @@
+{
+  "schema": 4,
+  "required_executas": [],
+  "tags": ["briefdeck-ai"],
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "BriefDeck",
+        "default": true,
+        "default_size": { "w": 1080, "h": 740 },
+        "min_size": { "w": 320, "h": 240 }
+      }
+    ],
+    "csp_overrides": {},
+    "state_merge": "last_writer_wins"
+  },
+  "dev": {
+    "fixtures": ["fixtures/*.jsonl"],
+    "seed_storage": {},
+    "user_id": 1
+  }
+}
