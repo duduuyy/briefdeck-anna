@@ -74,7 +74,7 @@ test("host rejection and deadline never retry or echo raw errors",async t => {
 });
 
 test("UI uses injected window.anna, blocks double submit and preserves edits after failure", async () => {
-  const node = () => ({append(){},replaceChildren(...children){this.children=children;}});
+    const node = () => ({style:{},setAttribute(){},append(){},replaceChildren(...children){this.children=children;}});
   const html = readFileSync(new URL("../bundle/index.html", import.meta.url),"utf8");
   const ui = Object.fromEntries([...html.matchAll(/id="(\w+)"/g)].map(m=>[m[1],node()]));
   globalThis.document = {createElement:node,getElementById:id=>ui[id]};
@@ -88,7 +88,7 @@ test("UI uses injected window.anna, blocks double submit and preserves edits aft
   assert.equal(ui.generate.disabled,true);
   await Promise.all([first,submit()]);
   assert.equal(calls,1);
-  assert.equal(ui.heading.textContent,title);
+    assert.ok(ui.page.children.some(n => n.textContent === title));
   ui.next.onclick();
   ui.title.value="改过的标题";
   ui.title.oninput();
@@ -103,8 +103,8 @@ test("UI uses injected window.anna, blocks double submit and preserves edits aft
     outcome=fail;
     await submit();
     assert.match(ui.notice.textContent,/已保留原稿/);
-    assert.equal(ui.heading.textContent,"改过的标题");
-    assert.equal(ui.points.children[0].textContent,"新的要点");
+    assert.ok(ui.page.children.some(n => n.textContent === "改过的标题"));
+    assert.ok(ui.page.children.some(n => n.textContent === "新的要点"));
     assert.equal(ui.export.disabled,false);
     assert.equal(ui.generate.disabled,false);
   }
