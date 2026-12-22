@@ -51,3 +51,4 @@ nav button{font-size:18px;padding:5px 14px}
 #editor{border-top:1px solid #dedfe5;padding-top:20px}
 #editor label{margin-top:10px}
 @media(max-width:720px){main{grid-template-columns:1fr}header{height:60px}#brief{height:110px}#connection{font-size:12px}strong{font-size:19px}}
+#page { padding: 0; border: 0; overflow: hidden; }

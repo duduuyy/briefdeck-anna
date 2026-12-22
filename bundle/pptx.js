@@ -1,3 +1,4 @@
+import { layout } from "./layout.js";
 // Minimal OPC package, stored ZIP entries. All part names are fixed ASCII.
 const encoder = new TextEncoder();
 function crc32(bytes) {
@@ -55,18 +56,8 @@ function box(id, text, x, y, w, h, size, color, bold=false) {
     <a:t>${escape(text)}</a:t></a:r></a:p></p:txBody></p:sp>`;
 }
 
-function slideXml(s, i) {
-  const shapes = [
-    box(2, "BRIEFDECK   /   0"+(i+1), 64, 38, 840, 32, 15, "3946BE", true),
-    box(3, s.title, 62, 86, 838, 104, 36, "202844", true)
-  ];
-  s.bullets.forEach((p,j) => {
-    const y = 202 + j*100;
-    shapes.push(box(4+j*2, "•", 64,y,30,50,24,"F0653C",true),
-      box(5+j*2, p, 100,y,796,92,23,"202844"));
-  });
-  return `<p:sld ${ns}>${tree(shapes.join(""))}<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
-}
+function shape(id, o) { return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Shape ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${o.x*12700}" y="${o.y*12700}"/><a:ext cx="${o.w*12700}" cy="${o.h*12700}"/></a:xfrm><a:prstGeom prst="${o.kind}"><a:avLst/></a:prstGeom>${fill(o.color)}<a:ln><a:noFill/></a:ln></p:spPr></p:sp>`; }
+function slideXml(s, i, total) { const shapes = layout(s, i, total).map((o, j) => o.kind === "text" ? box(j+2, o.value, o.x, o.y, o.w, o.h, o.size, o.color, o.bold) : shape(j+2, o)); return `<p:sld ${ns}>${tree(shapes.join(""))}<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`; }
 
 function theme() {
   const palette = {dk1:"202844",lt1:"FFFFFF",dk2:"283260",lt2:"EEEFFF",accent1:"3946BE",
@@ -113,7 +104,7 @@ export function pptx(slides) {
     `<p:sldLayout ${ns} type="blank" preserve="1">${tree("")}</p:sldLayout>`);
   parts["ppt/slideLayouts/_rels/slideLayout1.xml.rels"] = rels([["slideMaster","../"+master]]);
   slides.forEach((s,i) => {
-    add(`ppt/slides/slide${i+1}.xml`,"presentationml.slide",slideXml(s,i));
+    add(`ppt/slides/slide${i+1}.xml`,"presentationml.slide",slideXml(s,i,slides.length));
     parts[`ppt/slides/_rels/slide${i+1}.xml.rels`] = rels([["slideLayout","../"+layout]]);
   });
   parts["[Content_Types].xml"] = `<Types xmlns="${base}package/2006/content-types">

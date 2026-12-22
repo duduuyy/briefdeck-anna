@@ -1,3 +1,4 @@
+import { layout } from "./layout.js";
 import { pptx } from "./pptx.js";
 
 import { generate, valid, explain } from "./deck.js";
@@ -21,13 +22,8 @@ function notice(message, error = false) {
 
 function render() {
   const slide = slides[index];
-  el("heading").textContent = slide.title;
-  el("points").replaceChildren(...slide.bullets.map(text => {
-    const li = document.createElement("li");
-    li.textContent = text;
-    return li;
-  }));
-  el("outline").value = slides.map((s,i) =>
+  el("page").replaceChildren(...layout(slide, index, slides.length).map(o => { const node = document.createElement("div"); Object.assign(node.style, {position:"absolute", left:`${o.x/9.6}%`, top:`${o.y/5.4}%`, width:`${o.w/9.6}%`, height:`${o.h/5.4}%`, overflow:"hidden"}); if (o.kind === "text") { node.textContent = o.value; Object.assign(node.style, {fontFamily:'Arial, "Microsoft YaHei", sans-serif', fontSize:`${o.size/9.6}cqw`, lineHeight:"1.15", color:`#${o.color}`, fontWeight:o.bold ? "700" : "400", overflowWrap:"anywhere"}); } else { node.setAttribute("aria-hidden", "true"); node.style.backgroundColor = `#${o.color}`; if (o.kind === "ellipse") node.style.borderRadius = "50%"; } return node; }));
+    el("outline").value = slides.map((s,i) =>
     [i+1 + ". " + s.title, ...s.bullets.map(p => "• " + p)].join("\n")).join("\n\n");
   const bad = slides.findIndex(s => !valid(s));
   el("export").disabled = busy || bad !== -1;
@@ -43,7 +39,6 @@ function show(i) {
   el("title").value = slides[i].title;
   el("bullets").value = slides[i].bullets.join("\n");
   el("position").textContent = (i+1) + " / " + slides.length;
-  el("folio").textContent = "BRIEFDECK　/　0" + (i+1);
   el("prev").disabled = !i;
   el("next").disabled = i === slides.length-1;
   el("page").scrollTop = 0;
