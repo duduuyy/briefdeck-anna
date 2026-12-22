@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BriefDeck</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><strong><i></i>BriefDeck</strong><span id="connection" role="status">正在连接 Anna…</span></header>
+<main>
+<form id="briefForm">
+<h1>创建演示文稿</h1>
+<label for="brief">主题或简报</label>
+<textarea id="brief" required maxlength="3000" rows="6" placeholder="例如：向管理层汇报客户支持试点。首响时间从 4 小时降至 1 小时，建议下季度扩大试点。"></textarea>
+<label for="audience">受众</label>
+<input id="audience" required maxlength="100" placeholder="谁会听这场演示？">
+<label for="goal">演示目标</label>
+<input id="goal" required maxlength="200" placeholder="希望听众做出什么决定？">
+<fieldset><legend>页数</legend><div id="counts"></div></fieldset>
+<button id="generate" disabled>✦　生成演示文稿</button>
+<small>每次生成调用 Anna AI 一次，消耗账户额度。<br>仅发送以上内容，请勿填写敏感信息。</small>
+<p id="notice" role="status"></p>
+</form>
+<section>
+<div class="bar"><h2>幻灯片预览</h2><button id="export" disabled>↓　导出 PPTX</button></div>
+<article id="slide">
+<div id="empty">
+<svg viewBox="0 0 640 360" aria-hidden="true" preserveAspectRatio="none">
+<circle cx="505" cy="130" r="73" fill="#ff7748"/>
+<path d="M0 298Q112 212 247 269T640 145V360H0" fill="#b2bcfc"/>
+<path d="M0 330Q170 237 335 288T640 209V360H0" fill="#636cc0"/>
+<path d="M0 360Q150 316 270 332T640 248V360" fill="#283260"/>
+</svg>
+<b>BRIEFDECK</b><h3>从一份简报开始</h3><p>生成后，在这里预览和编辑每一页。</p>
+</div>
+<div id="page" hidden><b id="folio"></b><h3 id="heading"></h3><ul id="points"></ul></div>
+</article>
+<nav aria-label="切换幻灯片"><button id="prev" aria-label="上一页" disabled>←</button><span id="position" aria-live="polite">尚未生成</span><button id="next" aria-label="下一页" disabled>→</button></nav>
+<div id="editor" hidden>
+<h2>编辑本页</h2>
+<label for="title">标题</label><input id="title">
+<label for="bullets">要点 · 每行一条</label><textarea rows="4" id="bullets"></textarea>
+<small id="hint" role="status"></small>
+<details><summary>无法下载？展开并复制全文</summary><textarea id="outline" aria-label="文稿全文" readonly rows="8"></textarea></details>
+<small>修改仅保留在当前窗口。导出前请核实内容。</small>
+</div>
+</section>
+</main>
+</body>
+</html>
